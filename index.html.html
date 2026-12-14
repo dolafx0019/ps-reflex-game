@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تحدي السرعة | PS5 Reflex & Combo Challenge</title>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-dark: #090912;
+      --brand-magenta: #c026d3;
+      --brand-purple: #7c3aed;
+      --brand-cyan: #06b6d4;
+      --ps-triangle: #22c55e;
+      --ps-circle: #ef4444;
+      --ps-cross: #3b82f6;
+      --ps-square: #ec4899;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #05050a;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        radial-gradient(circle at 12% 88%, rgba(192, 38, 211, 0.2), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.18), transparent 40%);
+    }
+
+    /* Mobile-First App Container */
+    #app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 920px;
+      background: linear-gradient(180deg, #111122 0%, #090912 58%, #07070e 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    @media (min-width: 500px) {
+      #app-shell {
+        height: 94vh;
+        border-radius: 32px;
+        border: 1.5px solid rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    /* Glassmorphism Panels */
+    .glass-panel {
+      background: rgba(17, 17, 34, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-border-panel {
+      position: relative;
+      background: rgba(17, 17, 34, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid transparent;
+      background-clip: padding-box;
+    }
+    .brand-border-panel::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(192, 38, 211, 0.65), rgba(124, 58, 237, 0.5), rgba(6, 182, 212, 0.65));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Brand Gradient Button */
+    .btn-brand {
+      background: linear-gradient(135deg, #c026d3 0%, #7c3aed 50%, #06b6d4 100%);
+      box-shadow: 0 10px 28px rgba(124, 58, 237, 0.45), 0 0 18px rgba(6, 182, 212, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-brand:active {
+      transform: scale(0.96);
+    }
+
+    /* Logo Soft Neon Glow */
+    @keyframes logoFloat {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        filter: drop-shadow(0 0 16px rgba(124, 58, 237, 0.55)) drop-shadow(0 0 28px rgba(6, 182, 212, 0.3));
+      }
+      50% {
+        transform: translateY(-4px) scale(1.03);
+        filter: drop-shadow(0 0 22px rgba(192, 38, 211, 0.65)) drop-shadow(0 0 36px rgba(6, 182, 212, 0.45));
+      }
+    }
+    .logo-glow {
+      animation: logoFloat 3.4s ease-in-out infinite;
+    }
+
+    /* Classic PlayStation Diamond Control Pad */
+    .ps-diamond-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.1), rgba(17, 17, 34, 0.94));
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.16);
+      transition: transform 0.06s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.06s ease, box-shadow 0.06s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    @media (min-height: 740px) {
+      .ps-diamond-btn {
+        width: 78px;
+        height: 78px;
+      }
+    }
+
+    .ps-diamond-btn[data-symbol="triangle"] { border-color: rgba(34, 197, 94, 0.45); }
+    .ps-diamond-btn[data-symbol="circle"]   { border-color: rgba(239, 68, 68, 0.45); }
+    .ps-diamond-btn[data-symbol="cross"]    { border-color: rgba(59, 130, 246, 0.45); }
+    .ps-diamond-btn[data-symbol="square"]   { border-color: rgba(236, 72, 153, 0.45); }
+
+    .ps-diamond-btn.pressed,
+    .ps-diamond-btn:active {
+      transform: scale(0.89);
+    }
+    .ps-diamond-btn[data-symbol="triangle"].pressed,
+    .ps-diamond-btn[data-symbol="triangle"]:active {
+      background: rgba(34, 197, 94, 0.28);
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.7);
+    }
+    .ps-diamond-btn[data-symbol="circle"].pressed,
+    .ps-diamond-btn[data-symbol="circle"]:active {
+      background: rgba(239, 68, 68, 0.28);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.7);
+    }
+    .ps-diamond-btn[data-symbol="cross"].pressed,
+    .ps-diamond-btn[data-symbol="cross"]:active {
+      background: rgba(59, 130, 246, 0.28);
+      box-shadow: 0 0 28px rgba(59, 130, 246, 0.7);
+    }
+    .ps-diamond-btn[data-symbol="square"].pressed,
+    .ps-diamond-btn[data-symbol="square"]:active {
+      background: rgba(236, 72, 153, 0.28);
+      box-shadow: 0 0 28px rgba(236, 72, 153, 0.7);
+    }
+
+    /* Screen Flash Overlay */
+    #flash-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      opacity: 0;
+      transition: opacity 0.15s ease-out;
+    }
+    .flash-error {
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.18) 0%, rgba(239, 68, 68, 0.62) 100%);
+      opacity: 1 !important;
+    }
+    .flash-success {
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.08) 0%, rgba(6, 182, 212, 0.28) 100%);
+      opacity: 1 !important;
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0%   { transform: scale(0.58); opacity: 0; }
+      75%  { transform: scale(1.07); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .symbol-pop {
+      animation: popIn 0.13s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+    }
+
+    @keyframes hitPulse {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .hit-pulse {
+      animation: hitPulse 0.18s ease-out;
+    }
+
+    @keyframes bombShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20%      { transform: translate(-4px, 2px) rotate(-6deg); }
+      40%      { transform: translate(4px, -2px) rotate(6deg); }
+      60%      { transform: translate(-3px, -2px) rotate(-4deg); }
+      80%      { transform: translate(3px, 2px) rotate(4deg); }
+    }
+    .bomb-shake {
+      animation: bombShake 0.28s infinite ease-in-out;
+    }
+
+    @keyframes trapRingPulse {
+      0%, 100% { box-shadow: 0 0 24px rgba(239, 68, 68, 0.6), inset 0 0 24px rgba(239, 68, 68, 0.3); }
+      50%      { box-shadow: 0 0 44px rgba(239, 68, 68, 0.95), inset 0 0 36px rgba(239, 68, 68, 0.5); }
+    }
+    .trap-active {
+      animation: trapRingPulse 0.4s infinite ease-in-out;
+      border-color: rgba(239, 68, 68, 0.95) !important;
+      background: rgba(239, 68, 68, 0.14) !important;
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+      20%  { transform: translate(-50%, -14px) scale(1.12); opacity: 1; }
+      100% { transform: translate(-50%, -62px) scale(0.95); opacity: 0; }
+    }
+    .floating-feedback {
+      position: absolute;
+      left: 50%;
+      top: 38%;
+      pointer-events: none;
+      z-index: 30;
+      font-weight: 900;
+      white-space: nowrap;
+      animation: floatUp 0.65s ease-out forwards;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.9);
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake {
+      animation: shakeX 0.25s ease-in-out;
+    }
+
+    @keyframes comboBump {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+    .combo-bump {
+      animation: comboBump 0.2s ease-out;
+    }
+
+    /* Digital Ticket Coupon */
+    .coupon-ticket {
+      background: linear-gradient(135deg, rgba(192, 38, 211, 0.2) 0%, rgba(124, 58, 237, 0.26) 50%, rgba(6, 182, 212, 0.2) 100%);
+      border: 1.5px dashed rgba(6, 182, 212, 0.6);
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      width: 4px;
+    }
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-shell">
+    <!-- Full-Screen Flash Feedback -->
+    <div id="flash-overlay"></div>
+
+    <!-- =========================================================
+         SCREEN 1: START SCREEN
+    ========================================================== -->
+    <section id="screen-start" class="flex-1 flex flex-col justify-between p-4 sm:p-5 overflow-y-auto scroll-area">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-panel text-[11px] font-bold text-cyan-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>PS5 • بلياردو • بينج</span>
+        </div>
+        <button class="mute-toggle w-9 h-9 rounded-full glass-panel flex items-center justify-center text-slate-300 hover:text-white" aria-label="تبديل الصوت">
+          <svg class="icon-sound-on w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off w-4 h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Brand Logo + Title -->
+      <div class="text-center my-2">
+        <div class="flex justify-center mb-3">
+          <!-- Custom Shop Logo SVG -->
+          <svg class="w-24 h-24 sm:w-28 sm:h-28 logo-glow" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="لوجو المحل">
+            <defs>
+              <linearGradient id="shopGradHero" x1="12%" y1="88%" x2="88%" y2="12%">
+                <stop offset="0%" stop-color="#c026d3"/>
+                <stop offset="50%" stop-color="#7c3aed"/>
+                <stop offset="100%" stop-color="#06b6d4"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="94" fill="url(#shopGradHero)"/>
+            <!-- Incomplete Outer White Circle -->
+            <path d="M 55 117 A 48 48 0 1 1 145 117" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="butt"/>
+            <!-- Stylized Geometric 'A' with extended apex -->
+            <path d="M 48 158 L 99 67" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="butt"/>
+            <path d="M 93 56 L 152 158" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="butt"/>
+            <!-- Curved Crossbar + Double-Line Bottom Legs -->
+            <path d="M 67 158 L 78 138 A 40 40 0 0 0 122 138 L 133 158" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+          </svg>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white mb-1" style="text-shadow: 0 0 22px rgba(124, 58, 237, 0.75);">
+          تحدي السرعة
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 font-semibold">
+          أثبت إن رد فعلك أسرع واحد في المحل
+        </p>
+      </div>
+
+      <!-- Quick Visual 3-Item Rules Strip -->
+      <div class="grid grid-cols-3 gap-1.5 my-2">
+        <div class="glass-panel rounded-2xl p-2 text-center border-emerald-500/25">
+          <div class="text-base mb-0.5">⚡</div>
+          <div class="text-[11px] font-extrabold text-emerald-300 leading-snug">اضغط الصح بسرعة</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-2 text-center border-cyan-500/30">
+          <div class="text-base mb-0.5">🔥</div>
+          <div class="text-[10px] font-extrabold text-cyan-300 leading-snug">x2 = مرتين<br/>كومبو = بالترتيب</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-2 text-center border-rose-500/30">
+          <div class="text-base mb-0.5">💣</div>
+          <div class="text-[11px] font-extrabold text-rose-300 leading-snug">قنبلة = اوعى تضغط!</div>
+        </div>
+      </div>
+
+      <!-- Daily Shop Code Input -->
+      <div class="brand-border-panel rounded-2xl p-3 my-1.5">
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="daily-code-input" class="text-xs font-extrabold text-slate-200 flex items-center gap-1.5">
+            <span>🔐</span>
+            <span>كود المحل اليومي</span>
+          </label>
+          <span class="text-[10px] font-bold text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded-full">(كود التجربة: 2026)</span>
+        </div>
+        <input
+          id="daily-code-input"
+          type="text"
+          inputmode="numeric"
+          maxlength="6"
+          value="2026"
+          placeholder="ادخل كود اليوم"
+          class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/10 text-center text-sm font-black tracking-[0.25em] text-cyan-300 focus:outline-none focus:border-cyan-400"
+        />
+        <p id="code-error-msg" class="hidden text-[11px] text-rose-400 font-bold text-center mt-1.5">
+          الكود غلط! كود التجربة هو 2026
+        </p>
+      </div>
+
+      <!-- Top 3 Leaderboard Preview -->
+      <div class="glass-panel rounded-2xl p-3 my-1.5">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-extrabold text-amber-400 flex items-center gap-1.5">
+            <span>🏆</span>
+            <span>أعلى 3 في المحل اليوم</span>
+          </h2>
+          <span class="text-[10px] text-slate-400 font-bold">الأول: ساعة ببلاش</span>
+        </div>
+        <div id="start-leaderboard-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Start CTA -->
+      <div class="pt-1.5">
+        <button id="btn-start-game" class="btn-brand w-full py-3.5 rounded-2xl text-white font-black text-base sm:text-lg flex items-center justify-center gap-2">
+          <span>ابدأ التحدي (45 ثانية)</span>
+          <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: GAMEPLAY SCREEN (45 SECONDS)
+    ========================================================== -->
+    <section id="screen-game" class="hidden flex-1 flex flex-col justify-between p-3.5 sm:p-4">
+      <!-- Top HUD -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <!-- Brand Mini Logo + Phase Pill -->
+          <div class="flex items-center gap-2 min-w-0">
+            <svg class="w-8 h-8 shrink-0 drop-shadow-[0_0_8px_rgba(124,58,237,0.6)]" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="shopGradMini" x1="12%" y1="88%" x2="88%" y2="12%">
+                  <stop offset="0%" stop-color="#c026d3"/>
+                  <stop offset="50%" stop-color="#7c3aed"/>
+                  <stop offset="100%" stop-color="#06b6d4"/>
+                </linearGradient>
+              </defs>
+              <circle cx="100" cy="100" r="94" fill="url(#shopGradMini)"/>
+              <path d="M 55 117 A 48 48 0 1 1 145 117" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="butt"/>
+              <path d="M 48 158 L 99 67" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="butt"/>
+              <path d="M 93 56 L 152 158" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="butt"/>
+              <path d="M 67 158 L 78 138 A 40 40 0 0 0 122 138 L 133 158" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="butt"/>
+            </svg>
+            <div id="phase-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 truncate transition-all">
+              <span id="phase-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+              <span id="phase-text" class="truncate">المرحلة 1: التسخين</span>
+            </div>
+          </div>
+
+          <button class="mute-toggle w-8 h-8 rounded-full glass-panel flex items-center justify-center text-slate-300 shrink-0" aria-label="تبديل الصوت">
+            <svg class="icon-sound-on w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"></path>
+            </svg>
+            <svg class="icon-sound-off w-4 h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Timer | Score | Multiplier -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="glass-panel rounded-2xl py-1.5 px-2 flex flex-col items-center">
+            <span class="text-[10px] text-slate-400 font-bold">الوقت</span>
+            <span id="hud-timer" class="text-xl font-black text-white tabular-nums">45.0</span>
+          </div>
+          <div class="brand-border-panel rounded-2xl py-1.5 px-2 flex flex-col items-center">
+            <span class="text-[10px] text-cyan-300 font-bold">السكور</span>
+            <span id="hud-score" class="text-xl font-black text-cyan-400 tabular-nums">0</span>
+          </div>
+          <div id="hud-combo-badge" class="glass-panel rounded-2xl py-1.5 px-2 flex flex-col items-center">
+            <span class="text-[10px] text-slate-400 font-bold">المضاعف</span>
+            <span id="hud-combo" class="text-xl font-black text-emerald-400 tabular-nums">x1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Arena (Shrinking SVG Progress Ring + Active Prompt) -->
+      <div id="arena-container" class="relative flex-1 flex flex-col items-center justify-center my-1">
+        <div id="feedback-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <div id="target-ring-box" class="relative w-52 h-52 sm:w-56 sm:h-56 rounded-full flex items-center justify-center glass-panel border-2 border-white/10 transition-all">
+          <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="98" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="8.5"></circle>
+            <circle
+              id="ring-progress"
+              cx="110"
+              cy="110"
+              r="98"
+              fill="none"
+              stroke="#06b6d4"
+              stroke-width="8.5"
+              stroke-linecap="round"
+              stroke-dasharray="615.75"
+              stroke-dashoffset="0"
+            ></circle>
+          </svg>
+
+          <!-- Dynamic Prompt Container -->
+          <div id="target-content" class="relative z-10 flex flex-col items-center justify-center w-full px-4"></div>
+        </div>
+
+        <!-- Contextual Sub-Banner (Bomb / x2 / Combo Hint) -->
+        <div id="arena-hint-bar" class="h-7 mt-2 flex items-center justify-center">
+          <span id="arena-hint-pill" class="hidden px-3.5 py-0.5 rounded-full text-xs font-black tracking-wide shadow-lg"></span>
+        </div>
+      </div>
+
+      <!-- Bottom Control Pad: Classic PlayStation Diamond Layout (dir="ltr" for exact DualSense geometry) -->
+      <div dir="ltr" class="flex justify-center pb-1">
+        <div class="grid grid-cols-3 grid-rows-3 gap-1 place-items-center w-[234px] h-[214px] sm:w-[250px] sm:h-[228px]">
+          <!-- Row 1: Triangle (Top Center) -->
+          <div></div>
+          <button class="ps-diamond-btn" data-symbol="triangle" aria-label="مثلث">
+            <svg class="w-9 h-9 text-[#22c55e] drop-shadow-[0_0_10px_rgba(34,197,94,0.7)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
+              <polygon points="12 3 22 20 2 20"></polygon>
+            </svg>
+          </button>
+          <div></div>
+
+          <!-- Row 2: Square (Left) & Circle (Right) -->
+          <button class="ps-diamond-btn" data-symbol="square" aria-label="مربع">
+            <svg class="w-9 h-9 text-[#ec4899] drop-shadow-[0_0_10px_rgba(236,72,153,0.7)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
+              <rect x="4.5" y="4.5" width="15" height="15" rx="1.5"></rect>
+            </svg>
+          </button>
+          <div class="w-3 h-3 rounded-full bg-white/10"></div>
+          <button class="ps-diamond-btn" data-symbol="circle" aria-label="دائرة">
+            <svg class="w-9 h-9 text-[#ef4444] drop-shadow-[0_0_10px_rgba(239,68,68,0.7)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+              <circle cx="12" cy="12" r="8.5"></circle>
+            </svg>
+          </button>
+
+          <!-- Row 3: Cross (Bottom Center) -->
+          <div></div>
+          <button class="ps-diamond-btn" data-symbol="cross" aria-label="إكس">
+            <svg class="w-9 h-9 text-[#3b82f6] drop-shadow-[0_0_10px_rgba(59,130,246,0.7)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+              <line x1="5" y1="5" x2="19" y2="19"></line>
+              <line x1="19" y1="5" x2="5" y2="19"></line>
+            </svg>
+          </button>
+          <div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 3: RESULTS, COUPON & LEADERBOARD
+    ========================================================== -->
+    <section id="screen-result" class="hidden flex-1 flex flex-col justify-between p-4 sm:p-5 overflow-y-auto scroll-area">
+      <!-- Score Header -->
+      <div class="text-center pt-1">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/35 text-purple-200 text-xs font-extrabold mb-1">
+          انتهى الوقت!
+        </span>
+        <p class="text-[11px] text-slate-400 font-bold">السكور النهائي</p>
+        <div id="result-score" class="text-5xl font-black text-white tabular-nums my-0.5" style="text-shadow: 0 0 22px rgba(6, 182, 212, 0.55);">0</div>
+        <p id="result-rank-msg" class="text-xs sm:text-sm font-bold text-emerald-400"></p>
+      </div>
+
+      <!-- 4-Stat Grid -->
+      <div class="grid grid-cols-3 gap-2 my-2">
+        <div class="glass-panel rounded-2xl p-2 text-center">
+          <div class="text-[10px] text-slate-400 font-bold">متوسط رد الفعل</div>
+          <div id="stat-reaction" class="text-sm sm:text-base font-black text-cyan-400 tabular-nums mt-0.5">--</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-2 text-center">
+          <div class="text-[10px] text-slate-400 font-bold">أعلى مضاعف</div>
+          <div id="stat-combo" class="text-sm sm:text-base font-black text-emerald-400 tabular-nums mt-0.5">x1</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-2 text-center">
+          <div class="text-[10px] text-slate-400 font-bold">x2 وكومبو</div>
+          <div id="stat-specials" class="text-sm sm:text-base font-black text-amber-400 tabular-nums mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- Next-Visit Reward Coupon (Unlocked if score >= 1500) -->
+      <div id="reward-coupon-card" class="hidden coupon-ticket rounded-2xl p-3.5 my-1.5">
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-11 h-11 shrink-0 drop-shadow-[0_0_10px_rgba(6,182,212,0.5)]" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="shopGradCoupon" x1="12%" y1="88%" x2="88%" y2="12%">
+                  <stop offset="0%" stop-color="#c026d3"/>
+                  <stop offset="50%" stop-color="#7c3aed"/>
+                  <stop offset="100%" stop-color="#06b6d4"/>
+                </linearGradient>
+              </defs>
+              <circle cx="100" cy="100" r="94" fill="url(#shopGradCoupon)"/>
+              <path d="M 55 117 A 48 48 0 1 1 145 117" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="butt"/>
+              <path d="M 48 158 L 99 67" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="butt"/>
+              <path d="M 93 56 L 152 158" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="butt"/>
+              <path d="M 67 158 L 78 138 A 40 40 0 0 0 122 138 L 133 158" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="butt"/>
+            </svg>
+            <div>
+              <div class="text-[10px] font-extrabold text-cyan-300">🎁 مبروك! فتحت كوبون الزيارة الجاية</div>
+              <div class="text-xs sm:text-sm font-black text-white leading-snug">كسبت مشروب سخن مجاني أو خصم 20%</div>
+            </div>
+          </div>
+          <div class="text-left shrink-0">
+            <div class="text-[9px] text-slate-300 font-bold">كود الكوبون</div>
+            <div id="coupon-code-text" class="text-xs font-black tracking-wider text-amber-300 bg-slate-950/80 px-2 py-1 rounded-lg border border-amber-400/35">
+              PS-4928
+            </div>
+          </div>
+        </div>
+        <div class="mt-2 pt-2 border-t border-white/10 text-[10px] font-bold text-amber-300 text-center">
+          ⏳ صالح بداية من بكرة ولمدة 7 أيام (صورة شاشة للكاشير)
+        </div>
+      </div>
+
+      <!-- Locked Coupon Hint (Score < 1500) -->
+      <div id="no-reward-hint" class="hidden glass-panel rounded-2xl p-3 my-1.5 text-center border-slate-700/60">
+        <p id="points-needed-text" class="text-xs text-slate-300 font-bold"></p>
+      </div>
+
+      <!-- Leaderboard Registration Form -->
+      <div class="brand-border-panel rounded-2xl p-3 my-1.5">
+        <h3 class="text-xs sm:text-sm font-extrabold text-white mb-2 flex items-center gap-1.5">
+          <span>🏅</span>
+          <span>سجل اسمك في لوحة المحل</span>
+        </h3>
+        <form id="leaderboard-form" class="space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <input
+              id="input-name"
+              type="text"
+              maxlength="18"
+              required
+              placeholder="اسمك"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+            />
+            <input
+              id="input-phone"
+              type="tel"
+              maxlength="15"
+              required
+              placeholder="رقم الموبايل"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 text-right"
+            />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm transition-colors">
+            حفظ السكور وعرض ترتيبي
+          </button>
+        </form>
+
+        <div id="save-confirmation" class="hidden text-center py-1.5">
+          <div class="text-emerald-400 font-black text-sm">✅ تم حفظ سكورك في لوحة المحل!</div>
+          <p id="live-rank-text" class="text-xs text-cyan-300 font-bold mt-0.5"></p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="space-y-2 pt-1">
+        <button id="btn-play-again" class="btn-brand w-full py-3.5 rounded-2xl text-white font-black text-base">
+          العب تاني 🔄
+        </button>
+        <button id="btn-back-home" class="w-full py-2 rounded-2xl glass-panel text-slate-300 font-bold text-xs sm:text-sm hover:text-white transition-colors">
+          الرجوع للرئيسية واللوحة
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO SYNTHESIZER (Zero External Audio Files)
+    ========================================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playHit(combo = 1) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const baseFreq = 460 + Math.min(combo, 5) * 70;
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.075);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+
+      playStepTick() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(920, now + 0.06);
+
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      playComboBurst() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        [587.33, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.04);
+          gain.gain.setValueAtTime(0.16, now + i * 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.14);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.04);
+          osc.stop(now + i * 0.04 + 0.15);
+        });
+      }
+
+      playError() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.linearRampToValueAtTime(80, now + 0.18);
+
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      }
+
+      playBombAlert() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        [0, 0.08].forEach((offset) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(840, now + offset);
+          gain.gain.setValueAtTime(0.075, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.055);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.06);
+        });
+      }
+
+      playGameOver() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.085);
+          gain.gain.setValueAtTime(0.17, now + i * 0.085);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.085 + 0.26);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.085);
+          osc.stop(now + i * 0.085 + 0.28);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    function triggerVibrate(pattern) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       2. PS SYMBOLS & LEADERBOARD DATA
+    ========================================================================= */
+    const SYMBOLS = {
+      triangle: {
+        color: '#22c55e',
+        glow: 'rgba(34, 197, 94, 0.72)',
+        svg: (cls = 'w-20 h-20') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linejoin="round"><polygon points="12 3 22 20 2 20"></polygon></svg>`
+      },
+      circle: {
+        color: '#ef4444',
+        glow: 'rgba(239, 68, 68, 0.72)',
+        svg: (cls = 'w-20 h-20') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><circle cx="12" cy="12" r="8.5"></circle></svg>`
+      },
+      cross: {
+        color: '#3b82f6',
+        glow: 'rgba(59, 130, 246, 0.72)',
+        svg: (cls = 'w-20 h-20') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>`
+      },
+      square: {
+        color: '#ec4899',
+        glow: 'rgba(236, 72, 153, 0.72)',
+        svg: (cls = 'w-20 h-20') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="1.5"></rect></svg>`
+      }
+    };
+
+    const SYMBOL_KEYS = Object.keys(SYMBOLS);
+
+    const STORAGE_KEY = 'ps_reflex_combo_leaderboard_v2';
+    const DEFAULT_LEADERBOARD = [
+      { name: 'كريم طارق', score: 5650 },
+      { name: 'أحمد زيزو', score: 4920 },
+      { name: 'عمر خالد', score: 4180 },
+      { name: 'يوسف ممدوح', score: 3450 }
+    ];
+
+    function loadLeaderboard() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_LEADERBOARD];
+    }
+
+    function saveLeaderboard(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    let leaderboard = loadLeaderboard();
+
+    /* =========================================================================
+       3. DOM REFERENCES
+    ========================================================================= */
+    const screenStart  = document.getElementById('screen-start');
+    const screenGame   = document.getElementById('screen-game');
+    const screenResult = document.getElementById('screen-result');
+
+    const flashOverlay         = document.getElementById('flash-overlay');
+    const dailyCodeInput       = document.getElementById('daily-code-input');
+    const codeErrorMsg         = document.getElementById('code-error-msg');
+    const startLeaderboardList = document.getElementById('start-leaderboard-list');
+
+    const hudTimer      = document.getElementById('hud-timer');
+    const hudScore      = document.getElementById('hud-score');
+    const hudCombo      = document.getElementById('hud-combo');
+    const hudComboBadge = document.getElementById('hud-combo-badge');
+
+    const phasePill = document.getElementById('phase-pill');
+    const phaseDot  = document.getElementById('phase-dot');
+    const phaseText = document.getElementById('phase-text');
+
+    const targetRingBox = document.getElementById('target-ring-box');
+    const ringProgress  = document.getElementById('ring-progress');
+    const targetContent = document.getElementById('target-content');
+    const arenaHintPill = document.getElementById('arena-hint-pill');
+    const feedbackLayer = document.getElementById('feedback-layer');
+
+    const resultScore      = document.getElementById('result-score');
+    const resultRankMsg    = document.getElementById('result-rank-msg');
+    const statReaction     = document.getElementById('stat-reaction');
+    const statCombo        = document.getElementById('stat-combo');
+    const statSpecials     = document.getElementById('stat-specials');
+    const rewardCouponCard = document.getElementById('reward-coupon-card');
+    const noRewardHint     = document.getElementById('no-reward-hint');
+    const pointsNeededText = document.getElementById('points-needed-text');
+    const couponCodeText   = document.getElementById('coupon-code-text');
+
+    const leaderboardForm  = document.getElementById('leaderboard-form');
+    const saveConfirmation = document.getElementById('save-confirmation');
+    const liveRankText     = document.getElementById('live-rank-text');
+    const inputName        = document.getElementById('input-name');
+    const inputPhone       = document.getElementById('input-phone');
+
+    const psButtons   = document.querySelectorAll('.ps-diamond-btn');
+    const muteButtons = document.querySelectorAll('.mute-toggle');
+
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 98; // ~615.75
+    const GAME_DURATION = 45; // seconds
+    const VALID_SHOP_CODE = '2026';
+
+    /* =========================================================================
+       4. GAME STATE
+    ========================================================================= */
+    let state = {
+      running: false,
+      startTime: 0,
+      remainingTime: GAME_DURATION,
+      score: 0,
+      streak: 0,
+      multiplier: 1,
+      maxMultiplier: 1,
+      specialsCleared: 0,
+      reactionTimes: [],
+      currentTarget: null,
+      rafId: null,
+      lastPhase: 0
+    };
+
+    /* =========================================================================
+       5. UI & LEADERBOARD HELPERS
+    ========================================================================= */
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderLeaderboard() {
+      const sorted = [...leaderboard].sort((a, b) => b.score - a.score).slice(0, 3);
+      const medals = ['🥇', '🥈', '🥉'];
+      startLeaderboardList.innerHTML = sorted
+        .map((item, idx) => `
+          <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+            <div class="flex items-center gap-2">
+              <span class="text-sm">${medals[idx]}</span>
+              <span class="text-xs font-bold text-slate-200">${escapeHtml(item.name)}</span>
+            </div>
+            <span class="text-xs font-black text-cyan-400 tabular-nums">${item.score.toLocaleString()} نقطة</span>
+          </div>
+        `)
+        .join('');
+    }
+
+    function showScreen(name) {
+      screenStart.classList.add('hidden');
+      screenGame.classList.add('hidden');
+      screenResult.classList.add('hidden');
+
+      if (name === 'start') {
+        renderLeaderboard();
+        screenStart.classList.remove('hidden');
+      } else if (name === 'game') {
+        screenGame.classList.remove('hidden');
+      } else if (name === 'result') {
+        screenResult.classList.remove('hidden');
+      }
+    }
+
+    function flashScreen(type) {
+      flashOverlay.classList.remove('flash-error', 'flash-success');
+      void flashOverlay.offsetWidth;
+      flashOverlay.classList.add(type === 'error' ? 'flash-error' : 'flash-success');
+      setTimeout(() => flashOverlay.classList.remove('flash-error', 'flash-success'), 160);
+    }
+
+    function spawnFloatingText(text, colorClass = 'text-emerald-400') {
+      const el = document.createElement('div');
+      el.className = `floating-feedback text-xl sm:text-2xl ${colorClass}`;
+      el.textContent = text;
+      feedbackLayer.appendChild(el);
+      setTimeout(() => el.remove(), 660);
+    }
+
+    function shakeArena() {
+      targetRingBox.classList.remove('shake');
+      void targetRingBox.offsetWidth;
+      targetRingBox.classList.add('shake');
+    }
+
+    function updateHUD() {
+      hudScore.textContent = state.score.toLocaleString();
+      hudCombo.textContent = `x${state.multiplier}`;
+
+      hudCombo.className = 'text-xl font-black tabular-nums ';
+      if (state.multiplier >= 4) hudCombo.className += 'text-amber-400';
+      else if (state.multiplier >= 3) hudCombo.className += 'text-pink-400';
+      else if (state.multiplier >= 2) hudCombo.className += 'text-cyan-400';
+      else hudCombo.className += 'text-emerald-400';
+    }
+
+    function bumpCombo() {
+      hudComboBadge.classList.remove('combo-bump');
+      void hudComboBadge.offsetWidth;
+      hudComboBadge.classList.add('combo-bump');
+    }
+
+    function setArenaHint(text, styleClass) {
+      if (!text) {
+        arenaHintPill.classList.add('hidden');
+        return;
+      }
+      arenaHintPill.className = `px-3.5 py-0.5 rounded-full text-xs font-black tracking-wide shadow-lg ${styleClass}`;
+      arenaHintPill.textContent = text;
+    }
+
+    function updatePhaseUI(remaining) {
+      let phase = 1;
+      if (remaining <= 15) phase = 3;
+      else if (remaining <= 30) phase = 2;
+
+      if (phase === state.lastPhase) return;
+      state.lastPhase = phase;
+
+      if (phase === 1) {
+        phasePill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 truncate transition-all';
+        phaseDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
+        phaseText.textContent = 'المرحلة 1: التسخين';
+      } else if (phase === 2) {
+        phasePill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 truncate transition-all';
+        phaseDot.className = 'w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0';
+        phaseText.textContent = 'المرحلة 2: سرعة أعلى + x2 ⚡';
+        spawnFloatingText('المرحلة 2: x2 ⚡', 'text-cyan-300');
+      } else {
+        phasePill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40 truncate transition-all';
+        phaseDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping shrink-0';
+        phaseText.textContent = 'المرحلة 3: كومبو وقنابل 🔥';
+        spawnFloatingText('كومبو وقنابل! 🔥💣', 'text-amber-400');
+      }
+    }
+
+    function pickRandomSymbol(exclude = null) {
+      let sym = SYMBOL_KEYS[Math.floor(Math.random() * SYMBOL_KEYS.length)];
+      if (sym === exclude && Math.random() < 0.75) {
+        sym = SYMBOL_KEYS[(SYMBOL_KEYS.indexOf(sym) + 1 + Math.floor(Math.random() * 3)) % 4];
+      }
+      return sym;
+    }
+
+    /* =========================================================================
+       6. TARGET RENDERING (Single, x2 Double-Tap, 2-Button Combo, Bomb)
+    ========================================================================= */
+    function renderCurrentTarget() {
+      const target = state.currentTarget;
+      if (!target) return;
+
+      targetRingBox.classList.remove('trap-active');
+
+      // 1. BOMB TRAP
+      if (target.type === 'bomb') {
+        targetRingBox.classList.add('trap-active');
+        ringProgress.setAttribute('stroke', '#ef4444');
+        targetContent.style.filter = 'none';
+        targetContent.innerHTML = `
+          <div class="flex flex-col items-center">
+            <div class="text-6xl bomb-shake leading-none">💣</div>
+            <span class="text-sm font-black text-rose-400 mt-2">لا تضغط!</span>
+          </div>
+        `;
+        setArenaHint('💣 قنبلة! اوعى تضغط', 'bg-rose-600 text-white animate-bounce');
+        return;
+      }
+
+      // 2. SINGLE SYMBOL
+      if (target.type === 'single') {
+        const symData = SYMBOLS[target.symbols[0]];
+        ringProgress.setAttribute('stroke', symData.color);
+        targetContent.style.filter = `drop-shadow(0 0 16px ${symData.glow})`;
+        targetContent.innerHTML = symData.svg('w-24 h-24');
+        setArenaHint(null);
+        return;
+      }
+
+      // 3. x2 DOUBLE-TAP SYMBOL
+      if (target.type === 'double') {
+        const symData = SYMBOLS[target.symbols[0]];
+        const remainingTaps = 2 - target.step;
+        ringProgress.setAttribute('stroke', remainingTaps === 2 ? '#f59e0b' : '#06b6d4');
+        targetContent.style.filter = `drop-shadow(0 0 16px ${symData.glow})`;
+
+        const dot1Class = target.step >= 1
+          ? 'bg-emerald-400 shadow-[0_0_10px_#22c55e] scale-110'
+          : 'bg-white/20';
+        const dot2Class = target.step >= 2
+          ? 'bg-emerald-400 shadow-[0_0_10px_#22c55e] scale-110'
+          : 'bg-white/20';
+
+        const badgeBg = remainingTaps === 2
+          ? 'from-amber-400 to-orange-500 text-slate-950'
+          : 'from-cyan-400 to-blue-500 text-slate-950';
+
+        targetContent.innerHTML = `
+          <div class="relative flex flex-col items-center">
+            <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r ${badgeBg} text-xs font-black shadow-lg mb-1">
+              x${remainingTaps}
+            </span>
+            ${symData.svg('w-20 h-20')}
+            <div class="flex items-center gap-2 mt-2">
+              <span class="w-3 h-3 rounded-full transition-all ${dot1Class}"></span>
+              <span class="w-3 h-3 rounded-full transition-all ${dot2Class}"></span>
+            </div>
+          </div>
+        `;
+        setArenaHint(remainingTaps === 2 ? '⚡ اضغط مرتين بسرعة!' : '⚡ كمان مرة!', 'bg-amber-500/20 text-amber-300 border border-amber-400/40');
+        return;
+      }
+
+      // 4. 2-BUTTON MINI-COMBO (Explicit LTR Step 1 -> Step 2, zero RTL ambiguity)
+      if (target.type === 'combo') {
+        const sym1 = SYMBOLS[target.symbols[0]];
+        const sym2 = SYMBOLS[target.symbols[1]];
+        const step = target.step; // 0 = waiting for 1st, 1 = waiting for 2nd
+
+        ringProgress.setAttribute('stroke', step === 0 ? sym1.color : sym2.color);
+        targetContent.style.filter = 'none';
+
+        const box1Style = step === 0
+          ? 'border-2 border-cyan-400 bg-cyan-500/15 scale-110 shadow-[0_0_18px_rgba(6,182,212,0.55)]'
+          : 'border-2 border-emerald-400 bg-emerald-500/20 scale-95 opacity-90';
+
+        const box2Style = step === 1
+          ? 'border-2 border-amber-400 bg-amber-500/15 scale-110 shadow-[0_0_18px_rgba(245,158,11,0.55)]'
+          : 'border border-white/15 bg-white/5 scale-90 opacity-45';
+
+        const content1 = step >= 1
+          ? `<svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>`
+          : sym1.svg('w-11 h-11');
+
+        targetContent.innerHTML = `
+          <div dir="ltr" class="flex items-center justify-center gap-2">
+            <div class="relative flex flex-col items-center">
+              <span class="text-[10px] font-black ${step === 0 ? 'text-cyan-300' : 'text-emerald-400'} mb-1">1</span>
+              <div class="w-16 h-16 rounded-2xl flex items-center justify-center transition-all ${box1Style}">
+                ${content1}
+              </div>
+            </div>
+            <span class="text-lg font-black ${step === 1 ? 'text-amber-400' : 'text-slate-500'} mt-4">→</span>
+            <div class="relative flex flex-col items-center">
+              <span class="text-[10px] font-black ${step === 1 ? 'text-amber-300' : 'text-slate-500'} mb-1">2</span>
+              <div class="w-16 h-16 rounded-2xl flex items-center justify-center transition-all ${box2Style}">
+                ${sym2.svg('w-11 h-11')}
+              </div>
+            </div>
+          </div>
+        `;
+        setArenaHint(step === 0 ? '🔥 كومبو: اضغط 1 ثم 2' : '🔥 اضغط رقم 2 الآن!', 'bg-purple-500/25 text-purple-200 border border-purple-400/45');
+      }
+    }
+
+    /* =========================================================================
+       7. CORE GAMEPLAY LOOP
+    ========================================================================= */
+    function startGame() {
+      const enteredCode = dailyCodeInput.value.trim();
+      if (enteredCode !== VALID_SHOP_CODE) {
+        codeErrorMsg.classList.remove('hidden');
+        dailyCodeInput.focus();
+        triggerVibrate([40, 30, 40]);
+        return;
+      }
+      codeErrorMsg.classList.add('hidden');
+
+      sound.init();
+      state = {
+        running: true,
+        startTime: performance.now(),
+        remainingTime: GAME_DURATION,
+        score: 0,
+        streak: 0,
+        multiplier: 1,
+        maxMultiplier: 1,
+        specialsCleared: 0,
+        reactionTimes: [],
+        currentTarget: null,
+        rafId: null,
+        lastPhase: 0
+      };
+
+      hudTimer.textContent = '45.0';
+      hudTimer.classList.remove('text-rose-400');
+      updateHUD();
+      updatePhaseUI(GAME_DURATION);
+      showScreen('game');
+
+      spawnNextTarget();
+      state.rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function spawnNextTarget() {
+      const now = performance.now();
+      const rem = state.remainingTime;
+      const prevSym = state.currentTarget && state.currentTarget.symbols ? state.currentTarget.symbols[0] : null;
+
+      let type = 'single';
+      let duration = 2000;
+      let symbols = [];
+
+      if (rem > 30) {
+        // Phase 1: Warmup (Single symbols, ~2.0s)
+        type = 'single';
+        duration = 2000;
+        symbols = [pickRandomSymbol(prevSym)];
+      } else if (rem > 15) {
+        // Phase 2: Faster + x2 Double-Tap (~1.5s)
+        const roll = Math.random();
+        if (roll < 0.42) {
+          type = 'double';
+          duration = 1650;
+          symbols = [pickRandomSymbol(prevSym)];
+        } else {
+          type = 'single';
+          duration = 1480;
+          symbols = [pickRandomSymbol(prevSym)];
+        }
+      } else {
+        // Phase 3: Combos, x2, Bombs & Fast Singles
+        const roll = Math.random();
+        if (roll < 0.22) {
+          type = 'bomb';
+          duration = 1050;
+          symbols = [];
+        } else if (roll < 0.52) {
+          type = 'combo';
+          duration = 1800;
+          const s1 = pickRandomSymbol(prevSym);
+          const s2 = pickRandomSymbol(s1);
+          symbols = [s1, s2];
+        } else if (roll < 0.78) {
+          type = 'double';
+          duration = 1500;
+          symbols = [pickRandomSymbol(prevSym)];
+        } else {
+          type = 'single';
+          duration = 1280;
+          symbols = [pickRandomSymbol(prevSym)];
+        }
+      }
+
+      state.currentTarget = {
+        type,
+        symbols,
+        step: 0,
+        spawnedAt: now,
+        duration
+      };
+
+      targetContent.classList.remove('symbol-pop');
+      void targetContent.offsetWidth;
+      targetContent.classList.add('symbol-pop');
+
+      renderCurrentTarget();
+      if (type === 'bomb') sound.playBombAlert();
+    }
+
+    function incrementCombo() {
+      state.streak++;
+      const prevMult = state.multiplier;
+      if (state.streak >= 12) state.multiplier = 4;
+      else if (state.streak >= 7) state.multiplier = 3;
+      else if (state.streak >= 3) state.multiplier = 2;
+      else state.multiplier = 1;
+
+      if (state.multiplier > state.maxMultiplier) {
+        state.maxMultiplier = state.multiplier;
+      }
+      if (state.multiplier > prevMult) {
+        bumpCombo();
+      }
+    }
+
+    function resetComboPenalty(pointsLoss, label) {
+      state.streak = 0;
+      state.multiplier = 1;
+      state.score = Math.max(0, state.score - pointsLoss);
+
+      sound.playError();
+      triggerVibrate([50, 30, 50]);
+      flashScreen('error');
+      shakeArena();
+      spawnFloatingText(label, 'text-rose-400');
+
+      updateHUD();
+      spawnNextTarget();
+    }
+
+    function handlePlayerInput(pressedSymbol) {
+      if (!state.running || !state.currentTarget) return;
+
+      const now = performance.now();
+      const target = state.currentTarget;
+
+      // Pressed during a BOMB trap
+      if (target.type === 'bomb') {
+        resetComboPenalty(100, '💥 بوم! -100');
+        return;
+      }
+
+      // SINGLE SYMBOL
+      if (target.type === 'single') {
+        if (pressedSymbol === target.symbols[0]) {
+          const reactionMs = Math.round(now - target.spawnedAt);
+          state.reactionTimes.push(reactionMs);
+          incrementCombo();
+
+          const pts = 100 * state.multiplier;
+          state.score += pts;
+
+          sound.playHit(state.multiplier);
+          triggerVibrate(20);
+          flashScreen('success');
+          spawnFloatingText(`+${pts}`, 'text-cyan-300');
+
+          updateHUD();
+          spawnNextTarget();
+        } else {
+          resetComboPenalty(50, 'خطأ! -50');
+        }
+        return;
+      }
+
+      // x2 DOUBLE-TAP SYMBOL
+      if (target.type === 'double') {
+        if (pressedSymbol === target.symbols[0]) {
+          if (target.step === 0) {
+            const reactionMs = Math.round(now - target.spawnedAt);
+            state.reactionTimes.push(reactionMs);
+            target.step = 1;
+            target.duration += 350; // slight grace for 2nd tap
+
+            sound.playStepTick();
+            triggerVibrate(18);
+            targetContent.classList.remove('hit-pulse');
+            void targetContent.offsetWidth;
+            targetContent.classList.add('hit-pulse');
+            renderCurrentTarget();
+          } else {
+            state.specialsCleared++;
+            incrementCombo();
+            const pts = 200 * state.multiplier;
+            state.score += pts;
+
+            sound.playComboBurst();
+            triggerVibrate([20, 20, 25]);
+            flashScreen('success');
+            spawnFloatingText(`+${pts} x2! ⚡`, 'text-amber-400');
+
+            updateHUD();
+            spawnNextTarget();
+          }
+        } else {
+          resetComboPenalty(50, 'خطأ! -50');
+        }
+        return;
+      }
+
+      // 2-BUTTON MINI-COMBO
+      if (target.type === 'combo') {
+        const expected = target.symbols[target.step];
+        if (pressedSymbol === expected) {
+          if (target.step === 0) {
+            const reactionMs = Math.round(now - target.spawnedAt);
+            state.reactionTimes.push(reactionMs);
+            target.step = 1;
+            target.duration += 400; // slight grace for 2nd symbol
+
+            sound.playStepTick();
+            triggerVibrate(18);
+            renderCurrentTarget();
+          } else {
+            state.specialsCleared++;
+            incrementCombo();
+            const pts = 250 * state.multiplier;
+            state.score += pts;
+
+            sound.playComboBurst();
+            triggerVibrate([20, 20, 30]);
+            flashScreen('success');
+            spawnFloatingText(`COMBO! +${pts} 🔥`, 'text-fuchsia-400');
+
+            updateHUD();
+            spawnNextTarget();
+          }
+        } else {
+          resetComboPenalty(50, 'خطأ! -50');
+        }
+      }
+    }
+
+    function gameLoop(now) {
+      if (!state.running) return;
+
+      const elapsedSec = (now - state.startTime) / 1000;
+      state.remainingTime = Math.max(0, GAME_DURATION - elapsedSec);
+
+      hudTimer.textContent = state.remainingTime.toFixed(1);
+      if (state.remainingTime <= 10) {
+        hudTimer.classList.add('text-rose-400');
+      }
+
+      updatePhaseUI(state.remainingTime);
+
+      if (state.remainingTime <= 0) {
+        endGame();
+        return;
+      }
+
+      const target = state.currentTarget;
+      if (target) {
+        const targetElapsed = now - target.spawnedAt;
+        const progress = Math.min(1, targetElapsed / target.duration);
+        ringProgress.style.strokeDashoffset = RING_CIRCUMFERENCE * progress;
+
+        if (progress >= 1) {
+          if (target.type === 'bomb') {
+            state.score += 150;
+            sound.playComboBurst();
+            triggerVibrate(25);
+            flashScreen('success');
+            spawnFloatingText('+150 تفادي! 🛡️', 'text-emerald-400');
+            updateHUD();
+            spawnNextTarget();
+          } else {
+            resetComboPenalty(0, 'بطيء! ⏱️');
+          }
+        }
+      }
+
+      state.rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function endGame() {
+      state.running = false;
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+
+      targetRingBox.classList.remove('trap-active');
+      setArenaHint(null);
+      sound.playGameOver();
+
+      const avgReaction = state.reactionTimes.length > 0
+        ? Math.round(state.reactionTimes.reduce((a, b) => a + b, 0) / state.reactionTimes.length)
+        : 0;
+
+      resultScore.textContent = state.score.toLocaleString();
+      statReaction.textContent = avgReaction > 0 ? `${avgReaction} ms` : '--';
+      statCombo.textContent = `x${state.maxMultiplier}`;
+      statSpecials.textContent = state.specialsCleared;
+
+      if (state.score >= 4500) {
+        resultRankMsg.textContent = 'أسطورة المحل! رد فعل خارق 🔥👑';
+      } else if (state.score >= 2500) {
+        resultRankMsg.textContent = 'أداء جامد جداً! قربت تكسر الرقم 🚀';
+      } else if (state.score >= 1500) {
+        resultRankMsg.textContent = 'عاش يا كابتن! فتحت كوبون الهدية 🎁';
+      } else {
+        resultRankMsg.textContent = 'بداية حلوة! جرب تاني وهتجيب أعلى 💪';
+      }
+
+      // Coupon Unlock (>= 1500)
+      if (state.score >= 1500) {
+        rewardCouponCard.classList.remove('hidden');
+        noRewardHint.classList.add('hidden');
+        const codeNum = Math.floor(1000 + Math.random() * 9000);
+        couponCodeText.textContent = `PS-${codeNum}`;
+      } else {
+        rewardCouponCard.classList.add('hidden');
+        noRewardHint.classList.remove('hidden');
+        const diff = 1500 - state.score;
+        pointsNeededText.innerHTML = `فاضلك <span class="text-cyan-400 font-black">${diff.toLocaleString()} نقطة</span> بس وتفتح كوبون الزيارة الجاية! 🎁`;
+      }
+
+      leaderboardForm.classList.remove('hidden');
+      saveConfirmation.classList.add('hidden');
+      inputName.value = '';
+      inputPhone.value = '';
+
+      showScreen('result');
+    }
+
+    /* =========================================================================
+       8. EVENT LISTENERS (Zero-Latency Pointer + Keyboard)
+    ========================================================================= */
+    psButtons.forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const symbol = btn.dataset.symbol;
+        btn.classList.add('pressed');
+        setTimeout(() => btn.classList.remove('pressed'), 95);
+        handlePlayerInput(symbol);
+      });
+    });
+
+    const KEY_MAP = {
+      ArrowUp: 'triangle',
+      KeyW: 'triangle',
+      ArrowRight: 'circle',
+      KeyD: 'circle',
+      ArrowDown: 'cross',
+      KeyS: 'cross',
+      ArrowLeft: 'square',
+      KeyA: 'square'
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (!state.running) return;
+      const symbol = KEY_MAP[e.code];
+      if (!symbol) return;
+      e.preventDefault();
+
+      const btn = document.querySelector(`.ps-diamond-btn[data-symbol="${symbol}"]`);
+      if (btn) {
+        btn.classList.add('pressed');
+        setTimeout(() => btn.classList.remove('pressed'), 95);
+      }
+      handlePlayerInput(symbol);
+    });
+
+    muteButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isMuted = sound.toggleMute();
+        document.querySelectorAll('.icon-sound-on').forEach((el) => el.classList.toggle('hidden', isMuted));
+        document.querySelectorAll('.icon-sound-off').forEach((el) => el.classList.toggle('hidden', !isMuted));
+      });
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', startGame);
+    document.getElementById('btn-play-again').addEventListener('click', startGame);
+    document.getElementById('btn-back-home').addEventListener('click', () => showScreen('start'));
+
+    leaderboardForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = inputName.value.trim();
+      const phone = inputPhone.value.trim();
+      if (!name || !phone) return;
+
+      leaderboard.push({ name, score: state.score });
+      leaderboard.sort((a, b) => b.score - a.score);
+      saveLeaderboard(leaderboard);
+
+      const rank = leaderboard.findIndex((item) => item.name === name && item.score === state.score) + 1;
+      liveRankText.textContent = `ترتيبك الحالي على المحل: المركز #${rank} 🏆`;
+
+      leaderboardForm.classList.add('hidden');
+      saveConfirmation.classList.remove('hidden');
+      renderLeaderboard();
+    });
+
+    window.onload = function () {
+      renderLeaderboard();
+      showScreen('start');
+    };
+  </script>
+</body>
+</html>
